@@ -74,8 +74,10 @@
       <section class="card latest-video" aria-label="Última charla de YouTube">
         <h2 class="latest-video-heading">Última charla</h2>
         <a class="latest-video-link" href="{{ latest_video.url }}" target="_blank" rel="noopener noreferrer">
-          <img class="latest-video-thumbnail" src="{{ latest_video.thumbnail }}" alt="Miniatura del video: {{ latest_video.title }}" loading="lazy">
-          <span class="latest-video-play" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+          <span class="latest-video-media">
+            <img class="latest-video-thumbnail" src="{{ latest_video.thumbnail }}" alt="Miniatura del video: {{ latest_video.title }}" loading="lazy">
+            <span class="latest-video-play" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+          </span>
           <span class="latest-video-copy">
             <span class="latest-video-title">{{ latest_video.title }}</span>
             <span class="latest-video-meta">{{ latest_video.published }} · Ver en YouTube</span>

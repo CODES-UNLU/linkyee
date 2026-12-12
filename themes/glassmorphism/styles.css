@@ -212,17 +212,23 @@ a { color: inherit; text-decoration: none; }
 
 .latest-video-link {
   display: block;
-  position: relative;
   color: var(--fg);
+}
+
+.latest-video-media {
+  display: block;
+  position: relative;
+  margin-top: 12px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--hover-bg);
 }
 
 .latest-video-thumbnail {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 100%;
   object-fit: cover;
-  margin-top: 12px;
-  background: var(--hover-bg);
 }
 
 .latest-video-play {
@@ -234,10 +240,12 @@ a { color: inherit; text-decoration: none; }
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: white;
-  background: rgba(220, 38, 38, 0.92);
+  color: #fff;
+  background: linear-gradient(135deg, #2bbfa8 0%, #1d8f9e 100%);
   transform: translate(-50%, -50%);
 }
+
+.latest-video-play i { transform: translateX(2px); }
 
 .latest-video-copy {
   display: grid;
@@ -283,7 +291,6 @@ a { color: inherit; text-decoration: none; }
    on the card's top edge so it never pushes the icon/text out of line. */
 .link-button.link-latest {
   position: relative;
-  margin-top: 8px;
   border: 1.5px solid rgba(31, 166, 154, 0.55);
   background:
     linear-gradient(135deg, rgba(109, 211, 184, 0.28) 0%, rgba(132, 185, 239, 0.16) 100%),
