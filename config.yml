@@ -114,12 +114,6 @@ links:
 # -----------------------------------------------------------------------------
 socials:
   - social:
-      icon: "fa-brands fa-instagram"
-      url: "https://www.instagram.com/codes_unlu/"
-      title: "Instagram del CODES"
-      alt: "Instagram del CODES"
-      target: "_blank"
-  - social:
       icon: "fa-brands fa-x-twitter"
       url: "https://x.com/codes_unlu"
       title: "X del CODES"
@@ -130,12 +124,6 @@ socials:
       url: "https://www.facebook.com/profile.php?id=61585314745245"
       title: "Facebook del CODES"
       alt: "Facebook del CODES"
-      target: "_blank"
-  - social:
-      icon: "fa-brands fa-github"
-      url: "https://github.com/CODES-UNLU"
-      title: "GitHub del CODES"
-      alt: "GitHub del CODES"
       target: "_blank"
   - social:
       icon: "fa-brands fa-twitch"
