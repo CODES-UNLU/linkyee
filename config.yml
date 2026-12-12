@@ -37,7 +37,9 @@ color_scheme: auto
 # and read it from the plugin with ENV['MY_SECRET']. See plugins/README.md
 # for the canonical pattern.
 # -----------------------------------------------------------------------------
-plugins: []
+plugins:
+  - YouTubeChannelLatestVideoPlugin:
+      - "@codes_unlu"
 
 # -----------------------------------------------------------------------------
 # Tracking
@@ -133,6 +135,24 @@ socials:
       url: "https://github.com/CODES-UNLU"
       title: "GitHub del CODES"
       alt: "GitHub del CODES"
+      target: "_blank"
+  - social:
+      icon: "fa-brands fa-twitch"
+      url: "https://www.twitch.tv/codes_unlu"
+      title: "Twitch del CODES"
+      alt: "Twitch del CODES"
+      target: "_blank"
+  - social:
+      icon: "fa-brands fa-youtube"
+      url: "https://www.youtube.com/@codes_unlu"
+      title: "YouTube del CODES"
+      alt: "YouTube del CODES"
+      target: "_blank"
+  - social:
+      icon: "fa-brands fa-kick"
+      url: "https://kick.com/codes-unlu"
+      title: "Kick del CODES"
+      alt: "Kick del CODES"
       target: "_blank"
   - social:
       icon: "fa-solid fa-envelope"
