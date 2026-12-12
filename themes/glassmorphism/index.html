@@ -69,17 +69,6 @@
       {% endfor %}
     </nav>
 
-    <div class="card button-container">
-      <div class="button-group">
-        {% for item in socials %}
-          {% assign social = item.social %}
-          <a href="{{ social.url }}" title="{{ social.title }}" target="{{ social.target }}" class="icon-button" alt="{{ social.alt }}">
-            <i class="{{ social.icon }}"></i>
-          </a>
-        {% endfor %}
-      </div>
-    </div>
-
     {% assign latest_video = vars.YouTubeChannelLatestVideoPlugin['@codes_unlu'] %}
     {% if latest_video.url != empty %}
       <section class="card latest-video" aria-label="Última charla de YouTube">
@@ -94,6 +83,21 @@
         </a>
       </section>
     {% endif %}
+
+    <div class="card button-container">
+      <div class="button-group">
+        {% for item in socials %}
+          {% assign social = item.social %}
+          <a href="{{ social.url }}" title="{{ social.title }}" target="{{ social.target }}" class="icon-button" alt="{{ social.alt }}">
+            {% if social.url contains "kick.com" %}
+              <img class="kick-icon" src="./images/kick.svg" alt="">
+            {% else %}
+              <i class="{{ social.icon }}"></i>
+            {% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
 
     <footer class="footer">
       {{ footer }}
