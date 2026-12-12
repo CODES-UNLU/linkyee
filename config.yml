@@ -95,6 +95,13 @@ links:
       title: "Repositorios del CODES en GitHub"
       target: "_blank"
   - link:
+      icon: "fa-brands fa-discord"
+      text: "Comunidad en Discord"
+      url: "https://discord.gg/2hbjvN7KDH"
+      alt: "Discord oficial del CODES"
+      title: "Discord oficial del CODES"
+      target: "_blank"
+  - link:
       icon: "fa-solid fa-book"
       text: "Wiki del CODES"
       url: "https://wiki.codesunlu.com.ar/"
@@ -123,12 +130,6 @@ socials:
       url: "https://www.facebook.com/profile.php?id=61585314745245"
       title: "Facebook del CODES"
       alt: "Facebook del CODES"
-      target: "_blank"
-  - social:
-      icon: "fa-brands fa-discord"
-      url: "https://discord.gg/2hbjvN7KDH"
-      title: "Discord oficial del CODES"
-      alt: "Discord oficial del CODES"
       target: "_blank"
   - social:
       icon: "fa-brands fa-github"
