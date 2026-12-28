@@ -52,20 +52,42 @@ class YouTubeChannelLatestVideoPlugin < Plugin
       input = options['channel']
       exclude_shorts = options['exclude_shorts'] == true
       key = exclude_shorts ? "yt-latest-no-shorts:#{input}" : "yt-latest:#{input}"
-      out[input] = cache(key) { load_latest(input, exclude_shorts) } || EMPTY.dup
+      out[input] = cache(key) { load_latest(input, exclude_shorts, cached_value(key)) } || EMPTY.dup
     end
   end
 
   private
 
-  def load_latest(input, exclude_shorts)
+  # YouTube intermittently rejects requests from CI runners. Retry, and always
+  # log the final status so a failed fetch is visible in the build log.
+  def fetch(url, headers: {}, attempts: 3)
+    res = nil
+    attempts.times do |i|
+      sleep(i * 2) if i.positive?
+      res = http_get(url, headers: headers)
+      return res if res.is_a?(Net::HTTPSuccess)
+    end
+    log("GET #{url} failed after #{attempts} attempts (HTTP #{res&.code || 'no response'})")
+    nil
+  end
+
+  # Last good value on disk, or nil.
+  def cached_value(key)
+    path = Plugin.disk_cache_path(key)
+    File.exist?(path) ? JSON.parse(File.read(path)) : nil
+  rescue JSON::ParserError
+    nil
+  end
+
+  def load_latest(input, exclude_shorts, previous)
     channel_id = resolve_channel_id(input)
     return nil unless channel_id
 
-    docs = feed_urls(channel_id, exclude_shorts).filter_map do |url|
-      # A 404 is normal here: channels without live streams have no such feed.
-      res = http_get(url)
-      Nokogiri::XML(res.body) if res.is_a?(Net::HTTPSuccess)
+    urls = feed_urls(channel_id, exclude_shorts)
+    docs = urls.filter_map do |url|
+      # A 404 can be legitimate: channels without live streams have no such feed.
+      res = fetch(url)
+      Nokogiri::XML(res.body) if res
     end
     return nil if docs.empty?
 
@@ -78,6 +100,13 @@ class YouTubeChannelLatestVideoPlugin < Plugin
     title = entry.at_xpath('xmlns:title')&.text.to_s.strip
     link = entry.at_xpath('xmlns:link')&.[]('href').to_s
     published = entry.at_xpath('xmlns:published')&.text.to_s
+
+    # With a feed missing, an older video may look like the latest one. Returning
+    # nil makes `cache` keep the newer value we already had.
+    if docs.size < urls.size && previous && previous['published'].to_s > normalize_date(published)
+      return nil
+    end
+
     {
       'title' => title,
       'url' => link,
@@ -120,8 +149,8 @@ class YouTubeChannelLatestVideoPlugin < Plugin
       end
 
       # YouTube's handle pages serve a stripped response to non-browser UAs.
-      res = http_get(url, headers: { 'User-Agent' => 'Mozilla/5.0' })
-      next nil unless res.is_a?(Net::HTTPSuccess)
+      res = fetch(url, headers: { 'User-Agent' => 'Mozilla/5.0' })
+      next nil unless res
 
       m = res.body.match(%r{youtube\.com/channel/(UC[A-Za-z0-9_-]{10,})}) ||
           res.body.match(/"channelId":"(UC[A-Za-z0-9_-]+)"/) ||
