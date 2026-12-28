@@ -39,7 +39,8 @@ color_scheme: auto
 # -----------------------------------------------------------------------------
 plugins:
   - YouTubeChannelLatestVideoPlugin:
-      - "@codes_unlu"
+      - channel: "@codes_unlu"
+        exclude_shorts: true
 
 # -----------------------------------------------------------------------------
 # Tracking

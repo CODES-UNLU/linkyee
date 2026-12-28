@@ -16,6 +16,13 @@ require 'time'
 #         - "@GoogleDevelopers"
 #         - "UC_x5XG1OV2P6uZZ5FSM9Ttw"
 #
+# To skip Shorts (only regular videos and live streams), use a Hash entry.
+# The output key is still the channel:
+#   plugins:
+#     - YouTubeChannelLatestVideoPlugin:
+#         - channel: "@GoogleDevelopers"
+#           exclude_shorts: true
+#
 # Output (Hash<input, Hash>):
 #   {
 #     "@GoogleDevelopers" => {
@@ -39,24 +46,32 @@ class YouTubeChannelLatestVideoPlugin < Plugin
   }.freeze
 
   def execute
-    args.each_with_object({}) do |input, out|
-      out[input] = cache("yt-latest:#{input}") { load_latest(input) } || EMPTY.dup
+    # Not `args`: it only unwraps lists, and entries here may be Hashes.
+    Array(data).flatten.compact.each_with_object({}) do |entry, out|
+      options = entry.is_a?(Hash) ? entry : { 'channel' => entry }
+      input = options['channel']
+      exclude_shorts = options['exclude_shorts'] == true
+      key = exclude_shorts ? "yt-latest-no-shorts:#{input}" : "yt-latest:#{input}"
+      out[input] = cache(key) { load_latest(input, exclude_shorts) } || EMPTY.dup
     end
   end
 
   private
 
-  def load_latest(input)
+  def load_latest(input, exclude_shorts)
     channel_id = resolve_channel_id(input)
     return nil unless channel_id
 
-    feed_url = "https://www.youtube.com/feeds/videos.xml?channel_id=#{channel_id}"
-    res = http_get(feed_url)
-    return nil unless res.is_a?(Net::HTTPSuccess)
+    docs = feed_urls(channel_id, exclude_shorts).filter_map do |url|
+      # A 404 is normal here: channels without live streams have no such feed.
+      res = http_get(url)
+      Nokogiri::XML(res.body) if res.is_a?(Net::HTTPSuccess)
+    end
+    return nil if docs.empty?
 
-    doc = Nokogiri::XML(res.body)
-    channel = doc.at_xpath('//xmlns:feed/xmlns:title')&.text.to_s.strip
-    entry = doc.at_xpath('//xmlns:feed/xmlns:entry')
+    channel = docs.first.at_xpath('//xmlns:feed/xmlns:author/xmlns:name')&.text.to_s.strip
+    entry = docs.filter_map { |doc| doc.at_xpath('//xmlns:feed/xmlns:entry') }
+                .max_by { |node| node.at_xpath('xmlns:published')&.text.to_s }
     return EMPTY.dup.merge('channel' => channel) unless entry
 
     video_id = entry.at_xpath('yt:videoId', 'yt' => 'http://www.youtube.com/xml/schemas/2015')&.text.to_s
@@ -71,6 +86,16 @@ class YouTubeChannelLatestVideoPlugin < Plugin
       'published' => normalize_date(published),
       'channel' => channel
     }
+  end
+
+  # The channel feed mixes in Shorts. YouTube also exposes auto-generated
+  # playlists per content type: UULF… (videos) and UULV… (live streams).
+  def feed_urls(channel_id, exclude_shorts)
+    base = 'https://www.youtube.com/feeds/videos.xml'
+    return ["#{base}?channel_id=#{channel_id}"] unless exclude_shorts
+
+    suffix = channel_id.delete_prefix('UC')
+    %w[UULF UULV].map { |prefix| "#{base}?playlist_id=#{prefix}#{suffix}" }
   end
 
   # Accept channel_id (UC…), handle (@name), or YouTube URL → channel_id.
