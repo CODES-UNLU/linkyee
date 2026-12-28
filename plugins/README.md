@@ -97,7 +97,7 @@ Run `ruby scaffold.rb` and open `_output/index.html` — the footer reads
 | [`GithubProfilePlugin`](./GithubProfilePlugin.rb) | Followers and public-repo count | List of GitHub usernames |
 | [`RSSFeedPlugin`](./RSSFeedPlugin.rb) | Latest items from an RSS / Atom feed (Medium, blogs, YouTube, podcasts) | List of feed URLs |
 | [`CountdownPlugin`](./CountdownPlugin.rb) | Days until / since target dates | Hash of `label: YYYY-MM-DD` |
-| [`YouTubeChannelLatestVideoPlugin`](./YouTubeChannelLatestVideoPlugin.rb) | Latest video for one or more YouTube channels | List of channel ID / `@handle` / channel URL |
+| [`YouTubeChannelLatestVideoPlugin`](./YouTubeChannelLatestVideoPlugin.rb) | Latest video for one or more YouTube channels | List of channel ID / `@handle` / channel URL, or `{channel, exclude_shorts: true}` to skip Shorts |
 
 Each file is short — read them as templates when writing your own.
 
